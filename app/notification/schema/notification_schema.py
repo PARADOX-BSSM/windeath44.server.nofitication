@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
 from typing import Optional, List, Generic, TypeVar
 
 
@@ -29,6 +29,11 @@ class NotificationResponse(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+    @field_serializer('end_date', 'created_at', 'updated_at')
+    def serialize_datetime(self, dt: datetime, _info) -> str:
+        """datetime을 'YYYY-MM-DD HH:MM' 형식으로 직렬화"""
+        return dt.strftime('%Y-%m-%d %H:%M')
 
 
 T = TypeVar('T')

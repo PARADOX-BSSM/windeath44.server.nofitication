@@ -1,6 +1,9 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from typing import AsyncGenerator
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # 데이터베이스 URL 설정 (환경 변수 사용 권장)
 # 비동기 드라이버 사용: mysql+aiomysql://user:password@localhost:3306/notification_db

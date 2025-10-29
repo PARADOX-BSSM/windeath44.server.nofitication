@@ -14,10 +14,10 @@ class NotificationService:
     def __init__(self, db: AsyncSession):
         self.repository = NotificationRepository(db)
 
-    async def create_notification(self, data: NotificationCreate) -> NotificationResponse:
+    async def create_notification(self, data: NotificationCreate, writer_id: str) -> NotificationResponse:
         """알림 생성"""
         notification = await self.repository.create(
-            writer_id=data.writer_id,
+            writer_id=writer_id,
             title=data.title,
             content=data.content
         )
@@ -30,11 +30,27 @@ class NotificationService:
             return None
         return NotificationResponse.model_validate(notification)
 
+    async def get_public_notification(self, notification_id: int) -> Optional[NotificationResponse]:
+        """공개된 알림 조회 (유저용)"""
+        notification = await self.repository.get_by_id_with_open_filter(notification_id, is_open=True)
+        if not notification:
+            return None
+        return NotificationResponse.model_validate(notification)
+
     async def get_all_notifications(
         self, skip: int = 0, limit: int = 100
     ) -> List[NotificationResponse]:
         """모든 알림 조회"""
         notifications = await self.repository.get_all(skip=skip, limit=limit)
+        return [
+            NotificationResponse.model_validate(n) for n in notifications
+        ]
+
+    async def get_public_notifications(
+        self, limit: int = 100
+    ) -> List[NotificationResponse]:
+        """공개된 알림 목록 조회 (유저용)"""
+        notifications = await self.repository.get_all_with_open_filter(limit=limit, is_open=True)
         return [
             NotificationResponse.model_validate(n) for n in notifications
         ]

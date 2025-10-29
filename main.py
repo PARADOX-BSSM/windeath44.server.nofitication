@@ -1,12 +1,31 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from core.database import init_db
+from core.db.database import init_db
 from api.notification_router import router as notification_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """애플리케이션 생명주기 관리"""
+    # Startup
+    try:
+        await init_db()
+        print("✅ Database initialized successfully")
+    except Exception as e:
+        print(f"⚠️  Database initialization skipped: {e}")
+
+    yield
+
+    # Shutdown
+    print("🔴 Application shutdown")
+
 
 app = FastAPI(
     title="Notification API",
     description="알림 관리 API",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # CORS 설정
@@ -20,12 +39,6 @@ app.add_middleware(
 
 # 라우터 등록
 app.include_router(notification_router)
-
-
-@app.on_event("startup")
-async def startup_event():
-    """앱 시작 시 데이터베이스 초기화"""
-    await init_db()
 
 
 @app.get("/", tags=["Root"])

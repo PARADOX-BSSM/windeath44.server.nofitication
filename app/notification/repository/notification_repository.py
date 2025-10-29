@@ -31,10 +31,30 @@ class NotificationRepository:
         )
         return result.scalar_one_or_none()
 
+    async def get_by_id_with_open_filter(self, notification_id: int, is_open: bool = True) -> Optional[Notification]:
+        """ID로 알림 조회 (is_open 필터링)"""
+        result = await self.db.execute(
+            select(Notification).where(
+                Notification.notification_id == notification_id,
+                Notification.is_open == is_open
+            )
+        )
+        return result.scalar_one_or_none()
+
     async def get_all(self, skip: int = 0, limit: int = 100) -> List[Notification]:
         """모든 알림 조회 (페이징)"""
         result = await self.db.execute(
             select(Notification).offset(skip).limit(limit)
+        )
+        return list(result.scalars().all())
+
+    async def get_all_with_open_filter(self, skip: int = 0, limit: int = 100, is_open: bool = True) -> List[Notification]:
+        """모든 알림 조회 (is_open 필터링)"""
+        result = await self.db.execute(
+            select(Notification)
+            .where(Notification.is_open == is_open)
+            .offset(skip)
+            .limit(limit)
         )
         return list(result.scalars().all())
 

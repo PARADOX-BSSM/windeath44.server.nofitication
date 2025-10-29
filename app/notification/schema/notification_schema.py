@@ -5,7 +5,6 @@ from typing import Optional
 
 class NotificationCreate(BaseModel):
     """알림 생성 스키마"""
-    writer_id: str = Field(..., description="작성자 ID")
     title: str = Field(..., max_length=255, description="제목")
     content: str = Field(..., description="내용")
 

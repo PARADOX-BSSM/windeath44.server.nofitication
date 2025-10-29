@@ -10,12 +10,13 @@ class NotificationRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create(self, writer_id: str, title: str, content: str) -> Notification:
+    async def create(self, writer_id: str, title: str, content: str, end_date) -> Notification:
         """알림 생성"""
         notification = Notification(
             writer_id=writer_id,
             title=title,
-            content=content
+            content=content,
+            end_date=end_date
         )
         self.db.add(notification)
         await self.db.flush()
@@ -74,7 +75,8 @@ class NotificationRepository:
         self,
         notification_id: int,
         title: Optional[str] = None,
-        content: Optional[str] = None
+        content: Optional[str] = None,
+        end_date: Optional = None
     ) -> Optional[Notification]:
         """알림 수정"""
         notification = await self.get_by_id(notification_id)
@@ -85,6 +87,8 @@ class NotificationRepository:
             notification.title = title
         if content is not None:
             notification.content = content
+        if end_date is not None:
+            notification.end_date = end_date
 
         await self.db.flush()
         await self.db.refresh(notification)

@@ -43,12 +43,11 @@ async def create_notification(
     summary="공개 알림 목록 조회 (유저용)"
 )
 async def get_public_notifications(
-    skip: int = Query(0, ge=0, description="건너뛸 개수"),
     limit: int = Query(100, ge=1, le=1000, description="조회할 개수"),
     service: NotificationService = Depends(get_notification_service)
 ):
     """공개된 알림 목록을 조회합니다. (is_open=true인 것만)"""
-    notifications = await service.get_public_notifications(skip=skip, limit=limit)
+    notifications = await service.get_public_notifications(limit=limit)
     return ApiResponse.success(message="Public notifications retrieved", data=notifications)
 
 @router.get(

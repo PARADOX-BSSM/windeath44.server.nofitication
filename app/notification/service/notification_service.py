@@ -20,7 +20,8 @@ class NotificationService:
         notification = await self.repository.create(
             writer_id=writer_id,
             title=data.title,
-            content=data.content
+            content=data.content,
+            end_date=data.end_date
         )
         return NotificationResponse.model_validate(notification)
 
@@ -74,7 +75,8 @@ class NotificationService:
         notification = await self.repository.update(
             notification_id=notification_id,
             title=data.title,
-            content=data.content
+            content=data.content,
+            end_date=data.end_date
         )
         if not notification:
             return None

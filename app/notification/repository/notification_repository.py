@@ -156,7 +156,8 @@ class NotificationRepository:
             query = query.where(Notification.notification_id < cursor)
         
         # 정렬 및 limit (limit+1로 has_next 확인)
-        query = query.order_by(Notification.notification_id.desc()).limit(limit + 1)
+        # updated_at 기준 내림차순, notification_id는 서브 정렬
+        query = query.order_by(Notification.updated_at.desc(), Notification.notification_id.desc()).limit(limit + 1)
         
         result = await self.db.execute(query)
         return list(result.scalars().all())

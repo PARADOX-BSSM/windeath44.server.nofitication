@@ -24,6 +24,10 @@ class Notification(Base):
         Boolean, nullable=False, default=False, server_default="0"
     )
 
+    end_date: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=func.now()
     )

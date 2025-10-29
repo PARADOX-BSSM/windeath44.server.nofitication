@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from typing import List, Optional
+from datetime import datetime
 from app.notification.model.notification import Notification
 
 
@@ -10,12 +11,13 @@ class NotificationRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create(self, writer_id: str, title: str, content: str) -> Notification:
+    async def create(self, writer_id: str, title: str, content: str, end_date) -> Notification:
         """알림 생성"""
         notification = Notification(
             writer_id=writer_id,
             title=title,
-            content=content
+            content=content,
+            end_date=end_date
         )
         self.db.add(notification)
         await self.db.flush()
@@ -32,11 +34,12 @@ class NotificationRepository:
         return result.scalar_one_or_none()
 
     async def get_by_id_with_open_filter(self, notification_id: int, is_open: bool = True) -> Optional[Notification]:
-        """ID로 알림 조회 (is_open 필터링)"""
+        """ID로 알림 조회 (is_open 필터링, end_date 체크)"""
         result = await self.db.execute(
             select(Notification).where(
                 Notification.notification_id == notification_id,
-                Notification.is_open == is_open
+                Notification.is_open == is_open,
+                Notification.end_date >= datetime.now()
             )
         )
         return result.scalar_one_or_none()
@@ -49,10 +52,13 @@ class NotificationRepository:
         return list(result.scalars().all())
 
     async def get_all_with_open_filter(self, skip: int = 0, limit: int = 100, is_open: bool = True) -> List[Notification]:
-        """모든 알림 조회 (is_open 필터링)"""
+        """모든 알림 조회 (is_open 필터링, end_date 체크)"""
         result = await self.db.execute(
             select(Notification)
-            .where(Notification.is_open == is_open)
+            .where(
+                Notification.is_open == is_open,
+                Notification.end_date >= datetime.now()
+            )
             .offset(skip)
             .limit(limit)
         )
@@ -74,7 +80,8 @@ class NotificationRepository:
         self,
         notification_id: int,
         title: Optional[str] = None,
-        content: Optional[str] = None
+        content: Optional[str] = None,
+        end_date: Optional = None
     ) -> Optional[Notification]:
         """알림 수정"""
         notification = await self.get_by_id(notification_id)
@@ -85,6 +92,8 @@ class NotificationRepository:
             notification.title = title
         if content is not None:
             notification.content = content
+        if end_date is not None:
+            notification.end_date = end_date
 
         await self.db.flush()
         await self.db.refresh(notification)

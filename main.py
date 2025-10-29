@@ -4,7 +4,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from core.db.database import init_db
 from api.notification_router import router as notification_router
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """애플리케이션 생명주기 관리"""
@@ -19,7 +18,6 @@ async def lifespan(app: FastAPI):
 
     # Shutdown
     print("🔴 Application shutdown")
-
 
 app = FastAPI(
     title="Notification API",

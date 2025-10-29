@@ -128,3 +128,35 @@ class NotificationRepository:
         await self.db.flush()
         await self.db.refresh(notification)
         return notification
+
+    async def get_with_cursor(
+        self, 
+        cursor: Optional[int] = None, 
+        limit: int = 20,
+        status: Optional[str] = None
+    ) -> List[Notification]:
+        """커서 기반 페이지네이션으로 알림 조회
+        
+        Args:
+            cursor: 마지막으로 조회한 notification_id (이 값보다 작은 ID를 조회)
+            limit: 조회할 개수 (has_next 확인을 위해 limit+1 개 조회)
+            status: 'open', 'close', 'all' 중 하나
+        """
+        query = select(Notification)
+        
+        # status 필터링
+        if status == "open":
+            query = query.where(Notification.is_open == True)
+        elif status == "close":
+            query = query.where(Notification.is_open == False)
+        # status == "all"인 경우 필터링 없음
+        
+        # 커서 기반 필터링
+        if cursor is not None:
+            query = query.where(Notification.notification_id < cursor)
+        
+        # 정렬 및 limit (limit+1로 has_next 확인)
+        query = query.order_by(Notification.notification_id.desc()).limit(limit + 1)
+        
+        result = await self.db.execute(query)
+        return list(result.scalars().all())

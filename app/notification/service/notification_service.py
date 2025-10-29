@@ -4,7 +4,8 @@ from app.notification.repository.notification_repository import NotificationRepo
 from app.notification.schema.notification_schema import (
     NotificationCreate,
     NotificationUpdate,
-    NotificationResponse
+    NotificationResponse,
+    PaginatedResponse
 )
 
 
@@ -99,3 +100,34 @@ class NotificationService:
         if not notification:
             return None
         return NotificationResponse.model_validate(notification)
+
+    async def get_notifications_with_cursor(
+        self,
+        cursor: Optional[int] = None,
+        limit: int = 20,
+        status: str = "all"
+    ) -> PaginatedResponse[NotificationResponse]:
+        """커서 기반 페이지네이션으로 알림 조회
+        
+        Args:
+            cursor: 마지막으로 조회한 notification_id
+            limit: 조회할 개수
+            status: 'open', 'close', 'all' 중 하나
+        """
+        # limit+1로 조회하여 has_next 확인
+        notifications = await self.repository.get_with_cursor(
+            cursor=cursor,
+            limit=limit,
+            status=status
+        )
+        
+        # has_next 확인
+        has_next = len(notifications) > limit
+        
+        # limit만큼만 반환
+        result_notifications = notifications[:limit]
+        
+        return PaginatedResponse(
+            has_next=has_next,
+            values=[NotificationResponse.model_validate(n) for n in result_notifications]
+        )
